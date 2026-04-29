@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="x-poe-datastore-behavior" content="local_only">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+
+    <script>
+        window.FontAwesomeConfig = {
+            autoReplaceSvg: 'nest'
+        };
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Sport Challenge Daily</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.plot.ly/plotly-3.1.1.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#0B0F19',
+                        surface: '#1A2035',
+                        primary: '#3B82F6',
+                        accent: '#60A5FA',
+                        text: {
+                            main: '#FFFFFF',
+                            muted: '#9CA3AF'
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '2.5rem'
+                    },
+                    boxShadow: {
+                        'glow': '0 0 20px rgba(59, 130, 246, 0.3)',
+                        'inner-light': 'inset 0 2px 4px 0 rgba(255, 255, 255, 0.05)'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background-color: #0B0F19;
+            color: #FFFFFF;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none;
+        }
+
+        body {
+            min-height: 100dvh;
+        }
+
+        button,
+        input,
+        textarea {
+            font-family: inherit;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.28s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glass-nav {
+            background: rgba(26, 32, 53, 0.86);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .sport-card {
+            transition: all 0.22s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sport-card:active {
+            transform: scale(0.98);
+        }
+
+        .sport-card.selected {
+            background: #3B82F6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+            transform: scale(1.02);
+            border-color: transparent;
+        }
+
+        .sport-card.selected .sport-icon-wrap {
+            background: rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+        }
+
+        .sport-card.selected .sport-icon-wrap i,
+        .sport-card.selected .sport-icon-wrap svg {
+            color: #FFFFFF;
+        }
+
+        .safe-bottom {
+            padding-bottom: max(2rem, env(safe-area-inset-bottom));
+        }
+
+        .safe-top {
+            padding-top: max(3rem, env(safe-area-inset-top));
+        }
+
+        .premium-gradient {
+            background:
+                radial-gradient(circle at 80% 0%, rgba(59, 130, 246, 0.22), transparent 35%),
+                radial-gradient(circle at 0% 20%, rgba(96, 165, 250, 0.12), transparent 30%),
+                #0B0F19;
+        }
+
+        .ios-card {
+            background: linear-gradient(145deg, rgba(26, 32, 53, 1), rgba(20, 25, 43, 0.96));
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        .nav-item {
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+
+        .nav-item:active {
+            transform: scale(0.92);
+        }
+
+        .star {
+            cursor: pointer;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+
+        .star:active {
+            transform: scale(0.9);
+        }
+
+        .avatar-menu {
+            display: none;
+        }
+
+        .avatar-menu.active {
+            display: block;
+            animation: fadeIn 0.18s ease;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 110px;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(255, 255, 255, 0.94);
+            color: #0B0F19;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-weight: 800;
+            font-size: 14px;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+            transition: 0.24s ease;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /*
+            FIX ДЛЯ ГРАФИКОВ:
+            Эти стили не дают Plotly вылезать за рамки карточек.
+        */
+        .chart-card {
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .chart-container {
+            width: 100%;
+            max-width: 100%;
+            height: 230px;
+            min-height: 230px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chart-container .js-plotly-plot,
+        .chart-container .plot-container,
+        .chart-container .svg-container {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .chart-container svg {
+            max-width: 100%;
+        }
+
+        .analytics-layout,
+        #analytics-content,
+        #tab-analytics {
+            min-width: 0;
+        }
+
+        @media (max-width: 380px) {
+            .chart-container {
+                height: 210px;
+                min-height: 210px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            #app-shell {
+                max-width: 920px;
+                margin: 0 auto;
+                border-left: 1px solid rgba(255, 255, 255, 0.05);
+                border-right: 1px solid rgba(255, 255, 255, 0.05);
+            }
+
+            #main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+
+            .sports-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .analytics-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 1.5rem;
+            }
+
+            .profile-layout {
+                display: grid;
+                grid-template-columns: 320px minmax(0, 1fr);
+                gap: 2rem;
+                align-items: start;
+            }
+        }
+
+        @media (min-width: 1024px) and (orientation: landscape) {
+            #app-shell {
+                max-width: 1180px;
+            }
+
+            .sports-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+
+            #main-content {
+                padding-bottom: 8rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="premium-gradient text-text-main antialiased h-[100dvh] overflow-hidden">
+
+<div id="app-shell" class="h-[100dvh] flex flex-col overflow-hidden relative">
+
+    <!-- Header / Top Bar -->
+    <header id="header" class="safe-top px-6 pb-4 flex justify-between items-center z-10 bg-gradient-to-b from-background/95 to-transparent">
+        <div class="min-w-0">
+            <p class="text-sm text-text-muted font-medium mb-1" id="current-date">Today</p>
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight truncate" id="header-title">Choose Sport</h1>
+            <p class="text-xs text-accent mt-1 font-semibold hidden" id="welcome-name">Welcome back</p>
+        </div>
+
+        <button onclick="switchTab('profile')" class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-surface/50 border border-white/10 flex items-center justify-center overflow-hidden shadow-lg active:scale-95 transition">
+            <img id="header-avatar" src="" alt="Profile" class="w-full h-full object-cover hidden">
+            <i id="header-avatar-icon" class="fa-regular fa-user text-text-muted"></i>
+        </button>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-6 pb-32">
+
+        <!-- TAB 1: TODAY -->
+        <section id="tab-today" class="tab-content active">
+            <div class="mb-5">
+                <h2 class="text-xl md:text-2xl font-bold mb-2">Choose your sport for today</h2>
+                <p class="text-text-muted text-sm leading-relaxed">Pick one activity and generate a fresh daily challenge.</p>
+            </div>
+
+            <div id="sports-grid" class="sports-grid grid grid-cols-2 gap-4 mb-8"></div>
+
+            <button onclick="generateChallengeFromToday()" class="w-full bg-primary hover:bg-blue-600 text-white font-bold text-lg py-5 rounded-[24px] shadow-glow transition-all active:scale-95 flex items-center justify-center gap-3">
+                Generate Challenge <i class="fa-solid fa-bolt"></i>
+            </button>
+        </section>
+
+        <!-- TAB 2: CHALLENGES -->
+        <section id="tab-challenges" class="tab-content">
+            <div class="mb-5">
+                <h2 class="text-xl md:text-2xl font-bold mb-2">Today’s Challenge</h2>
+                <p id="challenge-date" class="text-text-muted text-sm"></p>
+            </div>
+
+            <div id="challenge-empty" class="hidden ios-card rounded-[32px] p-7 text-center">
+                <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-bolt text-2xl text-primary"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">No challenge yet</h3>
+                <p class="text-text-muted mb-6">Choose a sport first and generate your daily challenge.</p>
+                <button onclick="switchTab('today')" class="w-full bg-primary text-white font-bold text-lg py-4 rounded-[20px] shadow-glow transition-all active:scale-95">
+                    Choose Sport
+                </button>
+            </div>
+
+            <div id="challenge-card" class="bg-gradient-to-br from-surface to-surface/80 border border-white/5 rounded-[32px] p-6 mb-6 shadow-2xl relative overflow-hidden hidden">
+                <div class="absolute -top-20 -right-20 w-40 h-40 bg-primary/20 rounded-full blur-3xl"></div>
+
+                <div class="flex justify-between items-start mb-6 relative z-10">
+                    <div id="challenge-difficulty" class="inline-flex items-center gap-2 bg-primary/20 text-accent px-3 py-1.5 rounded-full text-sm font-medium">
+                        <i class="fa-solid fa-fire text-xs"></i>
+                        Medium
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center">
+                        <i id="challenge-icon" class="fa-solid fa-person-running text-xl text-primary"></i>
+                    </div>
+                </div>
+
+                <h2 id="challenge-title" class="text-2xl md:text-3xl font-bold mb-3 leading-tight relative z-10"></h2>
+                <p id="challenge-description" class="text-text-muted mb-6 leading-relaxed relative z-10"></p>
+
+                <div class="flex flex-wrap items-center gap-4 mb-8 relative z-10">
+                    <div class="flex items-center gap-2 text-sm font-medium">
+                        <i class="fa-regular fa-clock text-primary"></i>
+                        <span id="challenge-duration"></span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm font-medium">
+                        <i class="fa-solid fa-tag text-primary"></i>
+                        <span id="challenge-sport"></span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm font-medium">
+                        <i class="fa-solid fa-fire-flame-curved text-primary"></i>
+                        <span id="challenge-calories"></span>
+                    </div>
+                </div>
+
+                <div id="challenge-action-area" class="relative z-10"></div>
+            </div>
+
+            <div id="review-form" class="hidden bg-surface border border-white/5 rounded-[28px] p-6 transform transition-all">
+                <h3 class="text-xl font-bold mb-4 text-center">How was it?</h3>
+
+                <div id="rating-stars" class="flex justify-center gap-3 mb-6 text-3xl text-yellow-400"></div>
+
+                <textarea id="review-text" placeholder="Write a short review..." class="w-full bg-[#0B0F19] border border-white/10 rounded-2xl p-4 text-white placeholder-text-muted mb-4 h-24 focus:outline-none focus:border-primary/50 resize-none"></textarea>
+
+                <button onclick="saveReview()" class="w-full bg-white text-background font-bold text-lg py-4 rounded-[20px] transition-all active:scale-95">
+                    Save Review
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 3: ANALYTICS -->
+        <section id="tab-analytics" class="tab-content">
+            <div id="analytics-empty" class="hidden ios-card rounded-[32px] p-7 text-center mb-6">
+                <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-chart-line text-2xl text-primary"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">No data yet</h3>
+                <p class="text-text-muted">No data yet. Accept your first challenge!</p>
+            </div>
+
+            <div id="analytics-content">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-surface rounded-[24px] p-5 border border-white/5">
+                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-bolt text-primary"></i>
+                        </div>
+                        <p id="stat-accepted" class="text-3xl font-bold mb-1">0</p>
+                        <p class="text-xs text-text-muted font-medium">Accepted</p>
+                    </div>
+
+                    <div class="bg-surface rounded-[24px] p-5 border border-white/5">
+                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-trophy text-primary"></i>
+                        </div>
+                        <p id="stat-completed" class="text-3xl font-bold mb-1">0</p>
+                        <p class="text-xs text-text-muted font-medium">Completed</p>
+                    </div>
+
+                    <div class="bg-surface rounded-[24px] p-5 border border-white/5">
+                        <div class="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-star text-yellow-500"></i>
+                        </div>
+                        <p id="stat-rating" class="text-3xl font-bold mb-1">0.0</p>
+                        <p class="text-xs text-text-muted font-medium">Avg Rating</p>
+                    </div>
+
+                    <div class="bg-surface rounded-[24px] p-5 border border-white/5 min-w-0">
+                        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-medal text-white"></i>
+                        </div>
+                        <p id="stat-sport" class="text-xl font-bold mb-1 truncate">—</p>
+                        <p class="text-xs text-text-muted font-medium">Top Sport</p>
+                    </div>
+                </div>
+
+                <div class="analytics-layout">
+                    <div class="chart-card bg-surface rounded-[28px] p-5 mb-6 border border-white/5">
+                        <h3 class="text-lg font-bold mb-4 px-2">Activity History</h3>
+                        <div id="activity-chart" class="chart-container"></div>
+                    </div>
+
+                    <div class="chart-card bg-surface rounded-[28px] p-5 mb-6 border border-white/5">
+                        <h3 class="text-lg font-bold mb-4 px-2">Challenge Ratings</h3>
+                        <div id="rating-chart" class="chart-container"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: PROFILE -->
+        <section id="tab-profile" class="tab-content">
+            <div class="profile-layout">
+                <div>
+                    <div class="flex flex-col items-center mb-8">
+                        <div class="relative mb-4">
+                            <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-surface shadow-xl bg-surface flex items-center justify-center">
+                                <img id="profile-avatar" src="" alt="Profile Large" class="w-full h-full object-cover hidden">
+                                <i id="profile-avatar-icon" class="fa-regular fa-user text-4xl text-text-muted"></i>
+                            </div>
+
+                            <button onclick="toggleAvatarMenu()" class="absolute bottom-0 right-0 w-10 h-10 bg-primary rounded-full flex items-center justify-center border-2 border-background shadow-lg active:scale-95 transition">
+                                <i class="fa-solid fa-camera text-white text-sm"></i>
+                            </button>
+
+                            <div id="avatar-menu" class="avatar-menu absolute top-full right-0 mt-3 w-56 bg-surface border border-white/10 rounded-3xl p-3 shadow-2xl z-20">
+                                <button onclick="chooseGallery()" class="w-full text-left px-4 py-3 rounded-2xl hover:bg-white/5 transition flex items-center gap-3">
+                                    <i class="fa-regular fa-image text-primary"></i>
+                                    Choose from gallery
+                                </button>
+                                <button onclick="chooseCamera()" class="w-full text-left px-4 py-3 rounded-2xl hover:bg-white/5 transition flex items-center gap-3">
+                                    <i class="fa-solid fa-camera text-primary"></i>
+                                    Take a photo
+                                </button>
+                                <button onclick="removeAvatar()" class="w-full text-left px-4 py-3 rounded-2xl hover:bg-white/5 transition flex items-center gap-3 text-red-300">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                    Remove photo
+                                </button>
+                            </div>
+                        </div>
+
+                        <p id="profile-display-name" class="text-xl font-bold">Martin Lee</p>
+                        <p class="text-text-muted text-sm">Sport Challenge Daily</p>
+                    </div>
+
+                    <input id="gallery-input" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                    <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAvatarUpload(event)">
+                </div>
+
+                <div>
+                    <div class="space-y-4 mb-8">
+                        <div class="bg-surface rounded-[20px] p-2 border border-white/5 flex items-center">
+                            <div class="w-12 h-12 flex items-center justify-center text-text-muted">
+                                <i class="fa-regular fa-user"></i>
+                            </div>
+                            <input id="profile-name-input" type="text" value="Martin Lee" class="bg-transparent flex-1 text-white font-medium focus:outline-none text-lg min-w-0">
+                        </div>
+                    </div>
+
+                    <button onclick="saveProfile()" class="w-full bg-surface border border-white/10 text-white font-bold text-lg py-4 rounded-[20px] transition-all active:scale-95 mb-4">
+                        Save Profile
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <div class="bg-surface rounded-[24px] p-5 border border-white/5">
+                            <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-check text-primary"></i>
+                            </div>
+                            <p id="profile-completed" class="text-3xl font-bold mb-1">0</p>
+                            <p class="text-xs text-text-muted font-medium">Total Completed</p>
+                        </div>
+
+                        <div class="bg-surface rounded-[24px] p-5 border border-white/5">
+                            <div class="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-star text-yellow-500"></i>
+                            </div>
+                            <p id="profile-rating" class="text-3xl font-bold mb-1">0.0</p>
+                            <p class="text-xs text-text-muted font-medium">Average Rating</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 glass-nav pt-2 px-6 rounded-t-[32px] border-t border-white/10 safe-bottom z-50">
+        <div class="flex justify-between items-center max-w-md mx-auto relative">
+
+            <div id="nav-indicator" class="absolute h-12 bg-[#2A3143] rounded-[24px] transition-all duration-300 ease-out z-0" style="width: 64px; left: 0;"></div>
+
+            <button onclick="switchTab('today', this)" data-tab="today" class="nav-item relative z-10 w-16 h-12 flex flex-col items-center justify-center gap-1 text-primary transition-colors">
+                <i class="fa-solid fa-house text-xl"></i>
+            </button>
+
+            <button onclick="switchTab('challenges', this)" data-tab="challenges" class="nav-item relative z-10 w-16 h-12 flex flex-col items-center justify-center gap-1 text-text-muted transition-colors">
+                <i class="fa-solid fa-bolt text-xl"></i>
+            </button>
+
+            <button onclick="switchTab('analytics', this)" data-tab="analytics" class="nav-item relative z-10 w-16 h-12 flex flex-col items-center justify-center gap-1 text-text-muted transition-colors">
+                <i class="fa-solid fa-chart-pie text-xl"></i>
+            </button>
+
+            <button onclick="switchTab('profile', this)" data-tab="profile" class="nav-item relative z-10 w-16 h-12 flex flex-col items-center justify-center gap-1 text-text-muted transition-colors">
+                <i class="fa-regular fa-user text-xl"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div id="toast" class="toast">Saved</div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'sportChallengeDaily.v1';
+
+    const sports = [
+        { name: 'Running', icon: 'fa-person-running' },
+        { name: 'Fitness', icon: 'fa-dumbbell' },
+        { name: 'Yoga', icon: 'fa-om' },
+        { name: 'Cycling', icon: 'fa-person-biking' },
+        { name: 'Swimming', icon: 'fa-person-swimming' },
+        { name: 'Football', icon: 'fa-futbol' },
+        { name: 'Basketball', icon: 'fa-basketball' },
+        { name: 'Tennis', icon: 'fa-table-tennis-paddle-ball' },
+        { name: 'Walking', icon: 'fa-shoe-prints' },
+        { name: 'Strength Training', icon: 'fa-weight-hanging' }
+    ];
+
+    const challengeBank = {
+        Running: [
+            {
+                title: 'Run 3 km at a comfortable pace',
+                description: 'Focus on breathing, posture, and rhythm. Keep the pace easy and controlled.',
+                duration: '20-30 min',
+                difficulty: 'Easy',
+                calories: '~240 kcal'
+            },
+            {
+                title: 'Run 5 km at a comfortable pace',
+                description: 'Maintain a steady tempo and finish strong without pushing too hard.',
+                duration: '30-40 min',
+                difficulty: 'Medium',
+                calories: '~350 kcal'
+            },
+            {
+                title: 'Interval run: 6 rounds',
+                description: 'Alternate 1 minute fast running with 2 minutes easy jogging or walking.',
+                duration: '25 min',
+                difficulty: 'Hard',
+                calories: '~420 kcal'
+            }
+        ],
+        Fitness: [
+            {
+                title: 'Do 50 squats throughout the day',
+                description: 'Split them into small sets and focus on clean form.',
+                duration: '10-15 min',
+                difficulty: 'Easy',
+                calories: '~120 kcal'
+            },
+            {
+                title: 'Full-body circuit',
+                description: 'Complete 3 rounds of squats, push-ups, lunges, and plank.',
+                duration: '25 min',
+                difficulty: 'Medium',
+                calories: '~260 kcal'
+            },
+            {
+                title: 'HIIT sweat session',
+                description: 'Perform 8 rounds of 30 seconds work and 20 seconds rest.',
+                duration: '20 min',
+                difficulty: 'Hard',
+                calories: '~330 kcal'
+            }
+        ],
+        Yoga: [
+            {
+                title: 'Complete 15 minutes of stretching',
+                description: 'Relax your shoulders, hips, and back with slow breathing.',
+                duration: '15 min',
+                difficulty: 'Easy',
+                calories: '~60 kcal'
+            },
+            {
+                title: 'Morning yoga flow',
+                description: 'Move through sun salutations and gentle balance poses.',
+                duration: '25 min',
+                difficulty: 'Medium',
+                calories: '~110 kcal'
+            },
+            {
+                title: 'Power yoga challenge',
+                description: 'Hold strong poses and work on stability, control, and breath.',
+                duration: '35 min',
+                difficulty: 'Hard',
+                calories: '~180 kcal'
+            }
+        ],
+        Cycling: [
+            {
+                title: 'Easy 20-minute ride',
+                description: 'Ride at a relaxed pace and keep your cadence smooth.',
+                duration: '20 min',
+                difficulty: 'Easy',
+                calories: '~180 kcal'
+            },
+            {
+                title: 'Cycle 10 km',
+                description: 'Choose a steady route and maintain a consistent rhythm.',
+                duration: '30-45 min',
+                difficulty: 'Medium',
+                calories: '~360 kcal'
+            },
+            {
+                title: 'Hill or resistance ride',
+                description: 'Add resistance or find hills for a stronger leg workout.',
+                duration: '35 min',
+                difficulty: 'Hard',
+                calories: '~430 kcal'
+            }
+        ],
+        Swimming: [
+            {
+                title: 'Swim easy laps',
+                description: 'Keep your stroke smooth and focus on controlled breathing.',
+                duration: '20 min',
+                difficulty: 'Easy',
+                calories: '~190 kcal'
+            },
+            {
+                title: 'Swim 800 meters',
+                description: 'Break the distance into sets and rest when needed.',
+                duration: '30 min',
+                difficulty: 'Medium',
+                calories: '~310 kcal'
+            },
+            {
+                title: 'Sprint swim intervals',
+                description: 'Alternate fast laps with easy recovery laps.',
+                duration: '30 min',
+                difficulty: 'Hard',
+                calories: '~400 kcal'
+            }
+        ],
+        Football: [
+            {
+                title: 'Ball control session',
+                description: 'Practice touches, turns, and light dribbling.',
+                duration: '20 min',
+                difficulty: 'Easy',
+                calories: '~160 kcal'
+            },
+            {
+                title: 'Football footwork drill',
+                description: 'Work on agility, short sprints, and direction changes.',
+                duration: '30 min',
+                difficulty: 'Medium',
+                calories: '~280 kcal'
+            },
+            {
+                title: 'Match intensity workout',
+                description: 'Combine sprints, dribbling, passing, and recovery jogs.',
+                duration: '40 min',
+                difficulty: 'Hard',
+                calories: '~460 kcal'
+            }
+        ],
+        Basketball: [
+            {
+                title: 'Free throw practice',
+                description: 'Shoot 50 free throws and track your makes.',
+                duration: '20 min',
+                difficulty: 'Easy',
+                calories: '~140 kcal'
+            },
+            {
+                title: 'Shooting and dribbling combo',
+                description: 'Alternate dribbling drills with mid-range shots.',
+                duration: '30 min',
+                difficulty: 'Medium',
+                calories: '~260 kcal'
+            },
+            {
+                title: 'Basketball conditioning',
+                description: 'Do court sprints, defensive slides, and jump shots.',
+                duration: '35 min',
+                difficulty: 'Hard',
+                calories: '~420 kcal'
+            }
+        ],
+        Tennis: [
+            {
+                title: 'Serve practice',
+                description: 'Complete 40 controlled serves focusing on technique.',
+                duration: '20 min',
+                difficulty: 'Easy',
+                calories: '~130 kcal'
+            },
+            {
+                title: 'Footwork and rally session',
+                description: 'Practice side steps, split steps, and steady rallies.',
+                duration: '30 min',
+                difficulty: 'Medium',
+                calories: '~260 kcal'
+            },
+            {
+                title: 'Tennis intensity challenge',
+                description: 'Combine sprints, volleys, serves, and recovery drills.',
+                duration: '40 min',
+                difficulty: 'Hard',
+                calories: '~430 kcal'
+            }
+        ],
+        Walking: [
+            {
+                title: 'Walk 6,000 steps',
+                description: 'Take a comfortable walk and keep moving through the day.',
+                duration: '45-60 min',
+                difficulty: 'Easy',
+                calories: '~220 kcal'
+            },
+            {
+                title: 'Walk 10,000 steps',
+                description: 'Break it into two or three walks and enjoy steady movement.',
+                duration: '80-100 min',
+                difficulty: 'Medium',
+                calories: '~380 kcal'
+            },
+            {
+                title: 'Power walk intervals',
+                description: 'Alternate 3 minutes fast walking with 2 minutes relaxed walking.',
+                duration: '40 min',
+                difficulty: 'Hard',
+                calories: '~310 kcal'
+            }
+        ],
+        'Strength Training': [
+            {
+                title: 'Do a 10-minute abs workout',
+                description: 'Complete crunches, leg raises, mountain climbers, and plank.',
+                duration: '10 min',
+                difficulty: 'Easy',
+                calories: '~90 kcal'
+            },
+            {
+                title: 'Upper-body strength session',
+                description: 'Do push-ups, rows, shoulder taps, and plank holds.',
+                duration: '25 min',
+                difficulty: 'Medium',
+                calories: '~220 kcal'
+            },
+            {
+                title: 'Strength endurance challenge',
+                description: 'Complete 4 rounds of squats, push-ups, lunges, and burpees.',
+                duration: '35 min',
+                difficulty: 'Hard',
+                calories: '~390 kcal'
+            }
+        ]
+    };
+
+    const titles = {
+        today: 'Choose Sport',
+        challenges: 'Daily Challenge',
+        analytics: 'My Analytics',
+        profile: 'Profile Settings'
+    };
+
+    let state = {
+        selectedSport: 'Running',
+        currentChallenge: null,
+        history: [],
+        profile: {
+            name: 'Martin Lee',
+            avatar: ''
+        },
+        ratingDraft: 4
+    };
+
+    function todayKey() {
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    function displayDate() {
+        const dateOptions = { weekday: 'long', month: 'short', day: 'numeric' };
+        return new Date().toLocaleDateString('en-US', dateOptions);
+    }
+
+    function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                state = {
+                    ...state,
+                    ...parsed,
+                    profile: {
+                        ...state.profile,
+                        ...(parsed.profile || {})
+                    }
+                };
+            } catch (error) {
+                console.warn('Could not parse saved app state.', error);
+            }
+        }
+
+        if (!state.selectedSport) {
+            state.selectedSport = 'Running';
+        }
+    }
+
+    function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 1800);
+    }
+
+    function renderSports() {
+        const grid = document.getElementById('sports-grid');
+        grid.innerHTML = '';
+
+        sports.forEach((sport) => {
+            const isSelected = sport.name === state.selectedSport;
+
+            const button = document.createElement('button');
+            button.className = [
+                'sport-card bg-surface rounded-[28px] p-5 flex flex-col items-center justify-center gap-3 aspect-square relative overflow-hidden',
+                isSelected ? 'selected' : ''
+            ].join(' ');
+
+            button.onclick = () => selectSport(sport.name);
+
+            button.innerHTML = `
+                <div class="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none ${isSelected ? '' : 'opacity-0'}"></div>
+                <div class="sport-icon-wrap w-14 h-14 rounded-full ${isSelected ? 'bg-white/10 text-white' : 'bg-primary/20 text-primary'} flex items-center justify-center mb-1">
+                    <i class="fa-solid ${sport.icon} text-2xl"></i>
+                </div>
+                <span class="font-semibold text-base md:text-lg text-center leading-tight">${sport.name}</span>
+            `;
+
+            grid.appendChild(button);
+        });
+    }
+
+    function selectSport(sportName) {
+        state.selectedSport = sportName;
+        saveState();
+        renderSports();
+    }
+
+    function challengeForSport(sportName) {
+        const list = challengeBank[sportName] || challengeBank.Running;
+        const dayNumber = Math.floor(new Date(todayKey()).getTime() / 86400000);
+        const index = dayNumber % list.length;
+
+        return {
+            id: `${todayKey()}-${sportName}`,
+            date: todayKey(),
+            sport: sportName,
+            icon: sports.find(s => s.name === sportName)?.icon || 'fa-bolt',
+            status: 'generated',
+            rating: null,
+            review: '',
+            acceptedAt: null,
+            completedAt: null,
+            ...list[index]
+        };
+    }
+
+    function generateChallengeFromToday() {
+        const existingToday = state.currentChallenge && state.currentChallenge.date === todayKey();
+
+        if (existingToday && ['accepted', 'completed', 'reviewed'].includes(state.currentChallenge.status)) {
+            showToast('Today’s challenge already exists');
+        } else {
+            state.currentChallenge = challengeForSport(state.selectedSport);
+            saveState();
+            showToast('Challenge generated');
+        }
+
+        renderChallenge();
+        switchTab('challenges');
+    }
+
+    function ensureDailyChallengeState() {
+        if (state.currentChallenge && state.currentChallenge.date !== todayKey()) {
+            state.currentChallenge = null;
+            saveState();
+        }
+    }
+
+    function renderChallenge() {
+        ensureDailyChallengeState();
+
+        const empty = document.getElementById('challenge-empty');
+        const card = document.getElementById('challenge-card');
+        const reviewForm = document.getElementById('review-form');
+
+        document.getElementById('challenge-date').textContent = displayDate();
+
+        if (!state.currentChallenge) {
+            empty.classList.remove('hidden');
+            card.classList.add('hidden');
+            reviewForm.classList.add('hidden');
+            return;
+        }
+
+        const c = state.currentChallenge;
+
+        empty.classList.add('hidden');
+        card.classList.remove('hidden');
+
+        document.getElementById('challenge-title').textContent = c.title;
+        document.getElementById('challenge-description').textContent = c.description;
+        document.getElementById('challenge-duration').textContent = c.duration;
+        document.getElementById('challenge-sport').textContent = c.sport;
+        document.getElementById('challenge-calories').textContent = c.calories;
+        document.getElementById('challenge-icon').className = `fa-solid ${c.icon} text-xl text-primary`;
+        document.getElementById('challenge-difficulty').innerHTML = `<i class="fa-solid fa-fire text-xs"></i> ${c.difficulty}`;
+
+        const area = document.getElementById('challenge-action-area');
+
+        if (c.status === 'generated') {
+            reviewForm.classList.add('hidden');
+            area.style.display = 'block';
+            area.innerHTML = `
+                <button onclick="acceptChallenge()" class="w-full bg-primary text-white font-bold text-lg py-4 rounded-[20px] shadow-glow transition-all active:scale-95">
+                    Accept Challenge
+                </button>
+            `;
+        }
+
+        if (c.status === 'accepted') {
+            reviewForm.classList.add('hidden');
+            area.style.display = 'block';
+            area.innerHTML = `
+                <div class="text-center mb-4 text-accent font-medium">
+                    <i class="fa-solid fa-check-circle mr-2"></i> Challenge accepted
+                </div>
+                <button onclick="completeChallenge()" class="w-full bg-white text-background font-bold text-lg py-4 rounded-[20px] shadow-lg transition-all active:scale-95">
+                    Complete Challenge
+                </button>
+            `;
+        }
+
+        if (c.status === 'completed') {
+            area.style.display = 'none';
+            reviewForm.classList.remove('hidden');
+            renderStars();
+        }
+
+        if (c.status === 'reviewed') {
+            area.style.display = 'block';
+            reviewForm.classList.add('hidden');
+            area.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-check text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Awesome Job!</h3>
+                    <p class="text-text-muted mb-4">Your review and rating are saved.</p>
+                    <div class="text-yellow-400 text-xl">${'★'.repeat(c.rating || 0)}${'☆'.repeat(5 - (c.rating || 0))}</div>
+                </div>
+            `;
+        }
+    }
+
+    function acceptChallenge() {
+        if (!state.currentChallenge) return;
+
+        if (state.currentChallenge.status === 'generated') {
+            state.currentChallenge.status = 'accepted';
+            state.currentChallenge.acceptedAt = new Date().toISOString();
+
+            state.history.push({
+                type: 'accepted',
+                date: todayKey(),
+                sport: state.currentChallenge.sport,
+                challengeId: state.currentChallenge.id,
+                createdAt: new Date().toISOString()
+            });
+
+            saveState();
+            showToast('Challenge accepted');
+        }
+
+        renderChallenge();
+        renderAnalytics();
+    }
+
+    function completeChallenge() {
+        if (!state.currentChallenge) return;
+
+        state.currentChallenge.status = 'completed';
+        state.currentChallenge.completedAt = new Date().toISOString();
+        state.ratingDraft = 4;
+
+        saveState();
+        showToast('Challenge completed');
+        renderChallenge();
+    }
+
+    function renderStars() {
+        const wrap = document.getElementById('rating-stars');
+        wrap.innerHTML = '';
+
+        for (let i = 1; i <= 5; i++) {
+            const star = document.createElement('i');
+            star.className = `${i <= state.ratingDraft ? 'fa-solid' : 'fa-regular'} fa-star star text-yellow-400`;
+            star.onclick = () => {
+                state.ratingDraft = i;
+                renderStars();
+            };
+            wrap.appendChild(star);
+        }
+    }
+
+    function saveReview() {
+        if (!state.currentChallenge) return;
+
+        const reviewText = document.getElementById('review-text').value.trim();
+
+        state.currentChallenge.status = 'reviewed';
+        state.currentChallenge.rating = state.ratingDraft;
+        state.currentChallenge.review = reviewText;
+
+        state.history.push({
+            type: 'completed',
+            date: todayKey(),
+            sport: state.currentChallenge.sport,
+            challengeId: state.currentChallenge.id,
+            rating: state.ratingDraft,
+            review: reviewText,
+            createdAt: new Date().toISOString()
+        });
+
+        saveState();
+
+        document.getElementById('review-text').value = '';
+
+        showToast('Review saved');
+        renderChallenge();
+        renderAnalytics();
+        renderProfile();
+    }
+
+    function stats() {
+        const accepted = state.history.filter(item => item.type === 'accepted').length;
+        const completedItems = state.history.filter(item => item.type === 'completed');
+        const completed = completedItems.length;
+
+        const ratings = completedItems
+            .map(item => Number(item.rating))
+            .filter(Boolean);
+
+        const avgRating = ratings.length
+            ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+            : 0;
+
+        const sportCounts = {};
+
+        state.history.forEach(item => {
+            if (!item.sport) return;
+            sportCounts[item.sport] = (sportCounts[item.sport] || 0) + 1;
+        });
+
+        const mostSelectedSport = Object.entries(sportCounts)
+            .sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
+
+        return {
+            accepted,
+            completed,
+            avgRating,
+            mostSelectedSport,
+            completedItems,
+            ratings
+        };
+    }
+
+    function renderAnalytics() {
+        const s = stats();
+
+        document.getElementById('stat-accepted').textContent = s.accepted;
+        document.getElementById('stat-completed').textContent = s.completed;
+        document.getElementById('stat-rating').textContent = s.avgRating.toFixed(1);
+        document.getElementById('stat-sport').textContent = s.mostSelectedSport;
+
+        const hasData = s.accepted > 0 || s.completed > 0;
+
+        document.getElementById('analytics-empty').classList.toggle('hidden', hasData);
+        document.getElementById('analytics-content').classList.toggle('hidden', !hasData);
+
+        if (hasData) {
+            setTimeout(initCharts, 120);
+        }
+    }
+
+    function lastSevenDays() {
+        const days = [];
+
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+
+            const key = d.toISOString().slice(0, 10);
+            const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+
+            days.push({ key, label });
+        }
+
+        return days;
+    }
+
+    function getChartLayout(extra = {}) {
+        return {
+            autosize: true,
+            margin: { t: 10, r: 8, b: 30, l: 28 },
+            plot_bgcolor: 'transparent',
+            paper_bgcolor: 'transparent',
+            font: {
+                color: '#9CA3AF',
+                size: 11
+            },
+            xaxis: {
+                showgrid: false,
+                tickfont: { color: '#9CA3AF', size: 11 },
+                fixedrange: true,
+                automargin: true
+            },
+            yaxis: {
+                showgrid: true,
+                gridcolor: 'rgba(255,255,255,0.05)',
+                zerolinecolor: 'rgba(255,255,255,0.08)',
+                tickfont: { color: '#9CA3AF', size: 11 },
+                fixedrange: true,
+                rangemode: 'tozero',
+                dtick: 1,
+                automargin: true
+            },
+            showlegend: false,
+            dragmode: false,
+            bargap: 0.35,
+            ...extra
+        };
+    }
+
+    function initCharts() {
+        if (!window.Plotly) return;
+
+        const activityElement = document.getElementById('activity-chart');
+        const ratingElement = document.getElementById('rating-chart');
+
+        if (!activityElement || !ratingElement) return;
+
+        const activityWidth = Math.max(240, activityElement.clientWidth || 300);
+        const ratingWidth = Math.max(240, ratingElement.clientWidth || 300);
+
+        const s = stats();
+        const days = lastSevenDays();
+
+        const completedByDay = days.map(day => {
+            return s.completedItems.filter(item => item.date === day.key).length;
+        });
+
+        const activityTrace = {
+            x: days.map(day => day.label),
+            y: completedByDay,
+            type: 'scatter',
+            mode: 'lines+markers',
+            line: {
+                shape: 'spline',
+                smoothing: 1.3,
+                color: '#3B82F6',
+                width: 3
+            },
+            marker: {
+                size: 8,
+                color: '#FFFFFF',
+                line: {
+                    color: '#3B82F6',
+                    width: 2
+                }
+            },
+            fill: 'tozeroy',
+            fillcolor: 'rgba(59, 130, 246, 0.1)',
+            hoverinfo: 'skip'
+        };
+
+        const ratingCounts = [1, 2, 3, 4, 5].map(rating => {
+            return s.ratings.filter(item => item === rating).length;
+        });
+
+        const ratingTrace = {
+            x: ['1★', '2★', '3★', '4★', '5★'],
+            y: ratingCounts,
+            type: 'bar',
+            marker: {
+                color: ['#1D4ED8', '#2563EB', '#3B82F6', '#60A5FA', '#93C5FD'],
+                line: {
+                    color: 'rgba(255,255,255,0.18)',
+                    width: 1
+                }
+            },
+            hoverinfo: 'skip'
+        };
+
+        const config = {
+            displayModeBar: false,
+            responsive: true,
+            staticPlot: true
+        };
+
+        Plotly.react(
+            activityElement,
+            [activityTrace],
+            getChartLayout({
+                width: activityWidth,
+                height: activityElement.clientHeight || 230
+            }),
+            config
+        );
+
+        Plotly.react(
+            ratingElement,
+            [ratingTrace],
+            getChartLayout({
+                width: ratingWidth,
+                height: ratingElement.clientHeight || 230
+            }),
+            config
+        );
+
+        setTimeout(resizeCharts, 60);
+    }
+
+    function renderProfile() {
+        const s = stats();
+
+        document.getElementById('profile-name-input').value = state.profile.name || 'Martin Lee';
+        document.getElementById('profile-display-name').textContent = state.profile.name || 'Martin Lee';
+        document.getElementById('profile-completed').textContent = s.completed;
+        document.getElementById('profile-rating').textContent = s.avgRating.toFixed(1);
+
+        const welcome = document.getElementById('welcome-name');
+
+        if (state.profile.name) {
+            welcome.classList.remove('hidden');
+            welcome.textContent = `Welcome back, ${state.profile.name.split(' ')[0]}`;
+        } else {
+            welcome.classList.add('hidden');
+        }
+
+        updateAvatars();
+    }
+
+    function updateAvatars() {
+        const hasAvatar = Boolean(state.profile.avatar);
+
+        const headerAvatar = document.getElementById('header-avatar');
+        const headerIcon = document.getElementById('header-avatar-icon');
+        const profileAvatar = document.getElementById('profile-avatar');
+        const profileIcon = document.getElementById('profile-avatar-icon');
+
+        if (hasAvatar) {
+            headerAvatar.src = state.profile.avatar;
+            profileAvatar.src = state.profile.avatar;
+
+            headerAvatar.classList.remove('hidden');
+            profileAvatar.classList.remove('hidden');
+
+            headerIcon.classList.add('hidden');
+            profileIcon.classList.add('hidden');
+        } else {
+            headerAvatar.classList.add('hidden');
+            profileAvatar.classList.add('hidden');
+
+            headerIcon.classList.remove('hidden');
+            profileIcon.classList.remove('hidden');
+        }
+    }
+
+    function saveProfile() {
+        const input = document.getElementById('profile-name-input');
+        const name = input.value.trim() || 'Athlete';
+
+        state.profile.name = name;
+        saveState();
+
+        renderProfile();
+        showToast('Profile saved');
+    }
+
+    function toggleAvatarMenu() {
+        document.getElementById('avatar-menu').classList.toggle('active');
+    }
+
+    function chooseGallery() {
+        document.getElementById('avatar-menu').classList.remove('active');
+        document.getElementById('gallery-input').click();
+    }
+
+    function chooseCamera() {
+        document.getElementById('avatar-menu').classList.remove('active');
+        document.getElementById('camera-input').click();
+    }
+
+    function handleAvatarUpload(event) {
+        const file = event.target.files && event.target.files[0];
+
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            state.profile.avatar = e.target.result;
+            saveState();
+            renderProfile();
+            showToast('Photo saved');
+            event.target.value = '';
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+    function removeAvatar() {
+        state.profile.avatar = '';
+        saveState();
+
+        document.getElementById('avatar-menu').classList.remove('active');
+        renderProfile();
+        showToast('Photo removed');
+    }
+
+    function switchTab(tabId, btnElement = null) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+        document.getElementById('header-title').textContent = titles[tabId];
+
+        let targetButton = btnElement;
+
+        if (!targetButton) {
+            targetButton = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+        }
+
+        if (targetButton) {
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('text-primary');
+                btn.classList.add('text-text-muted');
+            });
+
+            targetButton.classList.remove('text-text-muted');
+            targetButton.classList.add('text-primary');
+
+            const indicator = document.getElementById('nav-indicator');
+            indicator.style.left = `${targetButton.offsetLeft}px`;
+            indicator.style.width = `${targetButton.offsetWidth}px`;
+        }
+
+        if (tabId === 'challenges') {
+            renderChallenge();
+        }
+
+        if (tabId === 'analytics') {
+            renderAnalytics();
+            setTimeout(resizeCharts, 220);
+        }
+
+        if (tabId === 'profile') {
+            renderProfile();
+        }
+
+        document.getElementById('main-content').scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    }
+
+    function resizeCharts() {
+        if (!window.Plotly) return;
+
+        ['activity-chart', 'rating-chart'].forEach(id => {
+            const element = document.getElementById(id);
+
+            if (!element || !element.data) return;
+
+            try {
+                const width = Math.max(240, element.clientWidth || 300);
+                const height = element.clientHeight || 230;
+
+                Plotly.relayout(element, {
+                    width: width,
+                    height: height,
+                    autosize: true
+                });
+
+                Plotly.Plots.resize(element);
+            } catch (e) {}
+        });
+    }
+
+    function observeCharts() {
+        if (!window.ResizeObserver) return;
+
+        const observer = new ResizeObserver(() => {
+            clearTimeout(window.__chartObserverTimer);
+            window.__chartObserverTimer = setTimeout(() => {
+                resizeCharts();
+            }, 80);
+        });
+
+        ['activity-chart', 'rating-chart'].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) observer.observe(element);
+        });
+    }
+
+    function initApp() {
+        document.getElementById('current-date').textContent = displayDate();
+
+        loadState();
+        ensureDailyChallengeState();
+
+        renderSports();
+        renderChallenge();
+        renderAnalytics();
+        renderProfile();
+
+        const firstNav = document.querySelector('.nav-item[data-tab="today"]');
+        const indicator = document.getElementById('nav-indicator');
+
+        if (firstNav && indicator) {
+            indicator.style.left = `${firstNav.offsetLeft}px`;
+            indicator.style.width = `${firstNav.offsetWidth}px`;
+        }
+
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('avatar-menu');
+
+            if (!menu) return;
+
+            const clickedMenu = event.target.closest('#avatar-menu');
+            const clickedCameraButton = event.target.closest('button[onclick="toggleAvatarMenu()"]');
+
+            if (!clickedMenu && !clickedCameraButton) {
+                menu.classList.remove('active');
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            clearTimeout(window.__resizeTimer);
+            window.__resizeTimer = setTimeout(() => {
+                const activeTab = document.querySelector('.nav-item.text-primary');
+
+                if (activeTab) {
+                    const indicator = document.getElementById('nav-indicator');
+                    indicator.style.left = `${activeTab.offsetLeft}px`;
+                    indicator.style.width = `${activeTab.offsetWidth}px`;
+                }
+
+                resizeCharts();
+            }, 150);
+        });
+
+        observeCharts();
+        setTimeout(resizeCharts, 300);
+    }
+
+    window.addEventListener('load', initApp);
+</script>
+
+<script>
+    (function() {
+        function blockEvent(e) {
+            if (!e) return false;
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+            if (typeof e.stopPropagation === 'function') e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+            return false;
+        }
+
+        document.addEventListener('click', function(e) {
+            var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (!a) return;
+            return blockEvent(e);
+        }, true);
+
+        try {
+            window.open = function() {
+                return null;
+            };
+        } catch (_) {}
+
+        try {
+            var noop = function() {};
+            history.pushState = noop;
+            history.replaceState = noop;
+        } catch (_) {}
+
+        try {
+            if (window.location) {
+                window.location.assign = function() {};
+                window.location.replace = function() {};
+            }
+        } catch (_) {}
+    })();
+</script>
+
+</body>
+</html>
